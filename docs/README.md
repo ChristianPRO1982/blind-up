@@ -26,6 +26,7 @@ docs/
 ├── README.md
 ├── deploiement-site.md
 ├── paquet-linux.md
+├── passation.md
 ├── product_spec.md
 ├── gameplay_rules.md
 ├── architecture_overview.md
@@ -45,6 +46,10 @@ Guide de construction de l’image du site public, d’intégration Traefik et d
 ### `paquet-linux.md`
 
 Construction du `.deb`, premier lancement, stockage local et vérifications hors ligne.
+
+### `passation.md`
+
+État du projet, reprise sur un nouveau PC et étapes restantes avant publication.
 
 ### `product_spec.md`
 
