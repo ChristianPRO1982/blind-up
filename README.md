@@ -38,9 +38,9 @@ BLINDUP_HOST_MUSIC_LIBRARY=/chemin/vers/tes/fichiers-audio
 BLINDUP_HOST_COVERS_DIR=/chemin/vers/ton/dossier-covers
 ```
 
-Ces variables sont injectees dans [docker-compose.yml](/home/christianpro1982/Documents/cARThographie/blind-up/docker-compose.yml) pour monter les volumes `/music-library` et `/covers`.
+Le fichier [docker-compose.yml](docker-compose.yml) utilise ces variables pour monter les dossiers `/music-library` et `/covers`.
 
-Le montage `/covers` doit rester **inscriptible**. Ne pas ajouter `:ro`, sinon BlindUp ne pourra pas sauvegarder les images extraites.
+Le montage `/music-library` doit rester **inscriptible** pour modifier les tags audio et exporter `song_list.tsv`. Le montage `/covers` doit aussi être inscriptible pour sauvegarder les pochettes extraites.
 
 ### 2. Lancer Docker
 
