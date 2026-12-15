@@ -5689,6 +5689,15 @@
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
+    const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+    if (!localHosts.includes(window.location.hostname)) {
+      const notice = document.createElement("p");
+      notice.setAttribute("role", "alert");
+      notice.textContent = "BLIND UP fonctionne uniquement sur cet ordinateur. Ouvre l’application installée en local.";
+      document.querySelector("main").replaceChildren(notice);
+      return;
+    }
+
     const app = new BlindUpApp();
     try {
       await app.init();

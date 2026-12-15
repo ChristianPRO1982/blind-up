@@ -1,0 +1,20 @@
+services:
+  blind-up:
+    image: ${BLIND_UP_IMAGE:?Définir l'image versionnée du site}
+    restart: unless-stopped
+    networks: [proxy]
+    volumes:
+      - ./downloads:/srv/blind-up/downloads:ro
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.blind-up.rule: Host(`${BLIND_UP_DOMAIN:?Définir le domaine du site}`)
+      traefik.http.routers.blind-up.entrypoints: websecure
+      traefik.http.routers.blind-up.tls: "true"
+      traefik.http.routers.blind-up.tls.certresolver: letsencrypt
+      traefik.http.routers.blind-up.service: blind-up
+      traefik.http.services.blind-up.loadbalancer.server.port: "8080"
+
+networks:
+  proxy:
+    external: true

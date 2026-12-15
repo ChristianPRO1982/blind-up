@@ -1,19 +1,10 @@
-FROM python:3.11-slim
+FROM nginx/nginx-unprivileged:stable-alpine
 
-WORKDIR /app
+COPY docker/nginx-site.conf /etc/nginx/conf.d/default.conf
+COPY website/ /srv/blind-up/
+COPY app/static/brand/blindup-dark.png app/static/brand/favicon.ico /srv/blind-up/assets/
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg \
-    && rm -rf /var/lib/apt/lists/*
+EXPOSE 8080
 
-COPY --from=ghcr.io/astral-sh/uv:0.6.5 /uv /uvx /bin/
-
-COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
-
-COPY app ./app
-COPY docs ./docs
-
-EXPOSE 8000
-
-CMD ["/app/.venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

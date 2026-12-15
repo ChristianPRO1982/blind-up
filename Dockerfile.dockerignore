@@ -1,0 +1,10 @@
+**
+!website/
+!website/**
+!docker/
+!docker/nginx-site.conf
+!app/
+!app/static/
+!app/static/brand/
+!app/static/brand/blindup-dark.png
+!app/static/brand/favicon.ico

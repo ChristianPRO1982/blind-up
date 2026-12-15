@@ -329,9 +329,7 @@ BlindUp follows a few core principles:
 
 ### Local First
 
-The application works entirely on a local machine.
-
-No external services are required.
+The software reads the music library and stores its SQLite data on the host's computer. The current waveform editor attempts to load WaveSurfer from a CDN and has a local fallback. The downloadable package needs an offline acceptance test before release.
 
 ---
 
@@ -355,7 +353,9 @@ The host must always be able to:
 
 # Deployment Model
 
-BlindUp is intended to run locally.
+The [public website](deploiement-site.md) serves static pages and the downloadable package through Nginx behind Traefik. Its image contains the website and brand assets. The host's music, covers and SQLite database belong to the separate local software.
+
+The software's development container publishes its port on `127.0.0.1`. The browser UI starts only on loopback hostnames.
 
 Typical usage:
 

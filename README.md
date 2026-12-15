@@ -21,7 +21,21 @@
 
 ---
 
-## Lancer BlindUp en local
+## Site public
+
+Le site prévu à l’adresse `blind-up.carthographie.fr` présente BLIND UP et héberge ses téléchargements et ses tutoriels. Le logiciel s’exécute sur l’ordinateur de l’animateur, où restent la musique et les parties. Le paquet Linux est en préparation.
+
+Pour prévisualiser le site public, ajoute `COMPOSE_PROFILES=site` à ton `.env` de développement, puis lance :
+
+```bash
+docker compose up -d --build blind-up-site
+```
+
+Le site s’affiche sur `http://127.0.0.1:8080/` et le jeu reste sur `http://127.0.0.1:8500/`. Avec le profil activé, `docker compose up -d` démarre les deux. Si le port `8080` est occupé, choisis un autre port avec `BLINDUP_SITE_PORT` dans `.env`. Pour désactiver la prévisualisation, lance `docker compose --profile site stop blind-up-site`, puis retire `site` de `COMPOSE_PROFILES`.
+
+Pour installer la stack de production derrière Traefik, suis le [guide de déploiement du site](docs/deploiement-site.md).
+
+## Développer et lancer le logiciel en local
 
 ### 1. Créer ton fichier `.env`
 
@@ -38,16 +52,18 @@ BLINDUP_HOST_MUSIC_LIBRARY=/chemin/vers/tes/fichiers-audio
 BLINDUP_HOST_COVERS_DIR=/chemin/vers/ton/dossier-covers
 ```
 
-Le fichier [docker-compose.yml](docker-compose.yml) utilise ces variables pour monter les dossiers `/music-library` et `/covers`.
+La configuration de développement utilise ces variables pour monter les dossiers `/music-library` et `/covers`.
 
 Le montage `/music-library` doit rester **inscriptible** pour modifier les tags audio et exporter `song_list.tsv`. Le montage `/covers` doit aussi être inscriptible pour sauvegarder les pochettes extraites.
 
 ### 2. Lancer Docker
 
-Depuis la racine du projet :
+Sur `dev`, `docker-compose.yml` contient la configuration de développement. Pour la remettre en place après avoir utilisé une autre variante, copie [docker-compose.dev.yml](docker-compose.dev.yml) avec `cp docker-compose.dev.yml docker-compose.yml`.
+
+Depuis la racine du projet, lance le logiciel :
 
 ```bash
-docker compose up --build
+docker compose up -d
 ```
 
 ### 3. Ouvrir l'application

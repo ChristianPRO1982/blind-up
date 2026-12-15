@@ -1,9 +1,11 @@
 services:
   blindup:
     container_name: blindup
-    build: .
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.local
     ports:
-      - "8500:8000"
+      - "127.0.0.1:8500:8000"
     environment:
       BLINDUP_DB_PATH: /data/blindup.db
       BLINDUP_LIBRARY_ROOT_PATH: /music-library
@@ -12,6 +14,14 @@ services:
       - blindup-data:/data
       - ${BLINDUP_HOST_MUSIC_LIBRARY}:/music-library
       - ${BLINDUP_HOST_COVERS_DIR}:/covers
+
+  blind-up-site:
+    profiles: [site]
+    build: .
+    ports:
+      - "127.0.0.1:${BLINDUP_SITE_PORT:-8080}:8080"
+    volumes:
+      - ./downloads:/srv/blind-up/downloads:ro
 
 volumes:
   blindup-data:
