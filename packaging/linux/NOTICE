@@ -1,0 +1,10 @@
+BLIND UP is distributed under the MIT license. See copyright in this directory.
+
+BLIND UP uses FFmpeg 7.1.6 under the GNU LGPL version 2.1 or later. The source
+archive and build script corresponding to the packaged binaries are distributed
+as blind-up-ffmpeg-source.tar.xz alongside the Debian package.
+
+The waveform editor uses WaveSurfer.js 7.12.11 and its Regions plugin under the
+BSD 3-Clause license. Its license travels with the web assets.
+
+Other component notices are in the licenses directory.

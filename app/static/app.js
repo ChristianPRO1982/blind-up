@@ -1082,11 +1082,11 @@
 
       if (this.waveLibraryPromise === null) {
         this.waveLibraryPromise = Promise.all([
-          import("https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.esm.js").catch(
+          import("/static/vendor/wavesurfer/wavesurfer.esm.js").catch(
             () => null
           ),
           import(
-            "https://unpkg.com/wavesurfer.js@7/dist/plugins/regions.esm.js"
+            "/static/vendor/wavesurfer/regions.esm.js"
           ).catch(() => null),
         ]).then(([waveModule, regionsModule]) => {
           const waveFactory = pickFactory(

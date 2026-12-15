@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BLIND UP
+Comment=Anime un quiz avec ta musique
+Exec=/usr/bin/blind-up
+Icon=blind-up
+Terminal=false
+Categories=Game;

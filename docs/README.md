@@ -25,6 +25,7 @@ This directory is split into two parts:
 docs/
 ├── README.md
 ├── deploiement-site.md
+├── paquet-linux.md
 ├── product_spec.md
 ├── gameplay_rules.md
 ├── architecture_overview.md
@@ -40,6 +41,10 @@ These documents describe the **global behavior of the application**.
 ### `deploiement-site.md`
 
 Guide de construction de l’image du site public, d’intégration Traefik et de publication du paquet Linux. Le Docker local du logiciel est documenté dans le [README du projet](../README.md#développer-et-lancer-le-logiciel-en-local).
+
+### `paquet-linux.md`
+
+Construction du `.deb`, premier lancement, stockage local et vérifications hors ligne.
 
 ### `product_spec.md`
 

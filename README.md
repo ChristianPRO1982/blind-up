@@ -23,7 +23,7 @@
 
 ## Site public
 
-Le site prévu à l’adresse `blind-up.carthographie.fr` présente BLIND UP et héberge ses téléchargements et ses tutoriels. Le logiciel s’exécute sur l’ordinateur de l’animateur, où restent la musique et les parties. Le paquet Linux est en préparation.
+Le site prévu à l’adresse `blind-up.carthographie.fr` présente BLIND UP et héberge ses téléchargements et ses tutoriels. Le logiciel s’exécute sur l’ordinateur de l’animateur, où restent la musique et les parties.
 
 Pour prévisualiser le site public, ajoute `COMPOSE_PROFILES=site` à ton `.env` de développement, puis lance :
 
@@ -34,6 +34,10 @@ docker compose up -d --build blind-up-site
 Le site s’affiche sur `http://127.0.0.1:8080/` et le jeu reste sur `http://127.0.0.1:8500/`. Avec le profil activé, `docker compose up -d` démarre les deux. Si le port `8080` est occupé, choisis un autre port avec `BLINDUP_SITE_PORT` dans `.env`. Pour désactiver la prévisualisation, lance `docker compose --profile site stop blind-up-site`, puis retire `site` de `COMPOSE_PROFILES`.
 
 Pour installer la stack de production derrière Traefik, suis le [guide de déploiement du site](docs/deploiement-site.md).
+
+## Construire et installer le paquet Linux
+
+Le [guide du paquet Linux](docs/paquet-linux.md) explique comment produire le `.deb` pour Ubuntu 24.04 et 26.04 sur PC Intel ou AMD 64 bits, l’installer et vérifier son fonctionnement hors ligne. Une fois installé, ouvre **BLIND UP** depuis le menu des applications et choisis ton dossier de musique. Le lanceur ouvre le jeu sur `http://127.0.0.1:8501/` dans ton navigateur habituel.
 
 ## Développer et lancer le logiciel en local
 
