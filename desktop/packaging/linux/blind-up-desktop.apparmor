@@ -1,0 +1,7 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+profile blind-up-desktop /usr/lib/blind-up-desktop/blind-up-desktop flags=(unconfined) {
+  userns,
+  include if exists <local/blind-up-desktop>
+}

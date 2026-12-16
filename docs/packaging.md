@@ -1,6 +1,6 @@
 # Installation et distribution Electron
 
-**Statut** — Ubuntu x64 est la première cible de livraison. Windows et macOS sont prévus après la livraison Linux. macOS 15 et 26 sont les versions proposées pour la qualification. Les cases n’ont pas encore été testées.
+**Statut** — Ubuntu x64 est la première cible de livraison. Le [rapport Ubuntu](qualification_ubuntu.md) suit les essais des DEB du prototype. Windows et macOS sont prévus après la livraison Linux. macOS 15 et 26 sont les versions proposées pour la qualification.
 
 | Bureau de qualification | Architecture | Artefact attendu |
 | --- | --- | --- |

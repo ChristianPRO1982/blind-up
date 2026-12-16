@@ -9,7 +9,7 @@ Chrome et Firefox servent à consulter la version web actuelle et à comparer l�
 - [x] **2. Prototype Electron minimal sur Ubuntu**
   Le [prototype Electron](../desktop/README.md) et deux DEB amd64 (0.1.0 et 0.1.1) ont été produits. Les exécutables extraits ont été testés avec le dossier témoin.
 - [ ] **3. Qualification du DEB sur Ubuntu**
-  Passer le [scénario hors ligne](testing_strategy.md#qualification-des-installateurs) sous Ubuntu 24.04 et 26.04 x64. Vérifier l’installation, le lancement depuis le menu et la conservation du dossier lors de la mise à jour. Corriger les problèmes d’installation Ubuntu avant de porter le jeu.
+  Passer le [scénario hors ligne](testing_strategy.md#qualification-des-installateurs) sous Ubuntu 24.04 et 26.04 x64. Vérifier l’installation, le lancement depuis le menu et la conservation du dossier lors de la mise à jour. Voir le [rapport de qualification](qualification_ubuntu.md).
 - [ ] **4. Qualification audio**
   Tester le protocole local, la lecture et les tags sur les paquets. Décider du retrait ou du maintien des exécutables audio, usage par usage.
 - [ ] **5. Reprise de l’interface**
