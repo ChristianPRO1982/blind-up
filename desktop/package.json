@@ -1,0 +1,29 @@
+{
+  "name": "blind-up-desktop",
+  "productName": "BLIND UP",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype d’installation de BLIND UP",
+  "author": "ChristianPRO1982",
+  "license": "MIT",
+  "homepage": "https://blind-up.carthographie.fr/",
+  "main": "src/main.cjs",
+  "engines": {
+    "node": "24.x"
+  },
+  "config": {
+    "forge": "./forge.config.mjs"
+  },
+  "scripts": {
+    "start": "node scripts/prepare-assets.mjs && electron-forge start",
+    "test": "node --test --test-isolation=none",
+    "make": "node scripts/prepare-assets.mjs && electron-forge make"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.1.1",
+    "@electron-forge/maker-deb": "8.1.1",
+    "@electron-forge/maker-dmg": "8.1.1",
+    "@electron-forge/maker-squirrel": "8.1.1",
+    "electron": "45.7.0"
+  }
+}

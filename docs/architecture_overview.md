@@ -1,6 +1,6 @@
 # Architecture cible de BLIND UP
 
-**État** — Cette cible est documentée pour validation. Le code sur `dev` correspond à la [version Python](architecture_python.md).
+**État** — La revue de la cible a validé le [périmètre du prototype](packaging.md#périmètre-du-prototype). Le jeu jouable correspond à la [version Python](architecture_python.md). Le [prototype Electron](../desktop/README.md) sert à préparer la qualification des installateurs. Les choix qui dépendent d’essais restent consignés dans la [roadmap](roadmap.md#décisions-à-valider).
 
 ## Application de bureau
 

@@ -1,6 +1,6 @@
 # Installation et distribution Electron
 
-**Statut** — Matrice convenue par famille de système et architecture. macOS 15 et 26 sont les versions proposées pour la qualification. Les cases n’ont pas encore été testées.
+**Statut** — Ubuntu x64 est la première cible de livraison. Windows et macOS sont prévus après la livraison Linux. macOS 15 et 26 sont les versions proposées pour la qualification. Les cases n’ont pas encore été testées.
 
 | Bureau de qualification | Architecture | Artefact attendu |
 | --- | --- | --- |
@@ -12,9 +12,16 @@
 
 Publier un seul installateur par système et architecture, disponible depuis le site après qualification. L’application inclut Electron et ses dépendances et fonctionne sans installation manuelle de Python, Node.js, Docker, FFmpeg ou d’un navigateur. Windows et Linux ARM64, AppImage et MSI ne font pas partie de la livraison initiale. WiX MSI est le repli si une contrainte Windows empêche la qualification du `.exe`. [Squirrel.Windows](https://www.electronforge.io/config/makers/squirrel.windows) · [DEB](https://www.electronforge.io/config/makers/deb) · [DMG](https://www.electronforge.io/config/makers/dmg) · [WiX MSI](https://www.electronforge.io/config/makers/wix-msi)
 
-## Épreuve du prototype
+## Périmètre du prototype
 
-Construire un prototype avec une fenêtre locale et une icône, un dialogue natif de sélection de dossier et une donnée témoin sauvegardée. Produire deux versions successives à partir d’une identité d’application constante. La deuxième doit retrouver la donnée témoin. Exécuter le [scénario d’installation complet](testing_strategy.md#qualification-des-installateurs) sur des bureaux propres. Un démarrage depuis le code source ou un test d’exécutable décompressé ne valide pas l’installateur.
+Le prototype vérifie le parcours d’installation, de lancement et de mise à jour avant le portage des fonctions du jeu.
+
+- Isoler le projet Electron sous `desktop/`. Retenir `blind-up-desktop` comme nom interne et nom de paquet Linux, `fr.carthographie.blindup` comme identifiant macOS et **BLIND UP** comme nom affiché. Garder les identifiants propres à chaque plateforme, les raccourcis et l’emplacement des données stables entre les deux versions d’essai. Sur Linux, distinguer aussi l’entrée de menu du prototype de celle du paquet Python.
+- Ouvrir une seule fenêtre Chromium avec l’icône, le numéro de version et un bouton de sélection de dossier. Servir uniquement les ressources embarquées via `app://blindup` et appliquer les réglages de [sécurité de la fenêtre](security.md#fenêtre-et-ipc). Exposer la lecture de l’état témoin et la sélection du dossier depuis le preload. Le main conserve la sélection dans un petit fichier JSON sous `app.getPath('userData')`. L’annulation conserve la sélection précédente. Après redémarrage, la fenêtre réaffiche la dernière sélection. Le prototype ne parcourt pas le contenu du dossier. [Cycle de vie Electron](https://www.electronjs.org/docs/latest/api/app) · [Protocoles Electron](https://www.electronjs.org/docs/latest/api/protocol)
+- Garder le scan, SQLite, l’audio, le lecteur, l’éditeur et les échanges JSON de blind tests pour les jalons suivants. La donnée témoin du prototype est le chemin du dossier choisi.
+- Produire deux versions internes successives, avec une différence visible de version. Construire les deux versions de départ avec Forge en DEB Linux amd64. Au moment du portage, rejouer l’épreuve avec les EXE Windows x64 et les DMG macOS arm64 et x64. Conserver les installateurs et leurs sommes SHA-256 comme [artefacts de qualification](ci_cd.md). [Squirrel.Windows](https://www.electronforge.io/config/makers/squirrel.windows) · [DEB](https://www.electronforge.io/config/makers/deb) · [DMG](https://www.electronforge.io/config/makers/dmg)
+
+Le jalon 2 livre le prototype et ses installateurs d’essai. Le jalon 3 applique le [scénario complet](testing_strategy.md#qualification-des-installateurs) sur les bureaux Ubuntu 24.04 et 26.04 x64. Windows et macOS suivent aux jalons 11 et 12. La deuxième version doit retrouver le dossier sélectionné avec la première. Le démarrage depuis les sources sert au développement. Seule l’installation du paquet permet de qualifier le parcours.
 
 ### Contraintes par plateforme
 

@@ -1,0 +1,67 @@
+name: Desktop prototype installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/blind-up-prototype
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-prototype.yml'
+      - 'app/static/brand/**'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  installers:
+    name: ${{ matrix.platform.target }} · ${{ matrix.version }}
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [0.1.0, 0.1.1]
+        platform:
+          - target: windows-x64
+            runner: windows-2025
+            arch: x64
+          - target: linux-amd64
+            runner: ubuntu-24.04
+            arch: x64
+          - target: macos-arm64
+            runner: macos-15
+            arch: arm64
+          - target: macos-x64
+            runner: macos-15-intel
+            arch: x64
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.24.0
+          architecture: ${{ matrix.platform.arch }}
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install DEB build tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+      - run: npm ci
+      - run: npm test
+      - name: Set prototype version
+        env:
+          PROTOTYPE_VERSION: ${{ matrix.version }}
+        shell: bash
+        run: npm version "$PROTOTYPE_VERSION" --no-git-tag-version --allow-same-version
+      - run: npm run make -- --arch=${{ matrix.platform.arch }}
+      - run: node scripts/collect-installer.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blind-up-desktop-${{ matrix.version }}-${{ matrix.platform.target }}
+          path: desktop/out/qualification/
+          if-no-files-found: error

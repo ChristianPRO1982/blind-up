@@ -2,6 +2,8 @@
 
 **Référence auditée** — Branche `dev`, commit `13e5aec`. Le premier paquet autonome Python date de `1e76bfc`. La comparaison porte sur les écrans, les règles, les fichiers d’échange et les parcours utilisateur. Le code Python sert de référence pour vérifier leurs comportements.
 
+La revue du jalon 1 a confirmé que les changements jusqu’au commit `121d191` concernent la documentation et le prompt Codex. L’inventaire du code Python reste applicable. La recette DEB actuelle utilise déjà le nom `blind-up`. Le [prototype Electron](packaging.md#périmètre-du-prototype) utilise un nom de paquet distinct pour pouvoir être essayé à côté de la version Python. [Recette DEB Python](../packaging/linux/assemble.sh)
+
 ## Inventaire et destination
 
 | Composant | État observé | Destination |
@@ -27,4 +29,4 @@
 
 ## Bascule
 
-Documenter d’abord le prototype et qualifier ses installateurs. Vérifier ensuite les traitements audio sur ces mêmes paquets, puis reprendre les écrans et les services par parcours utilisateur. La version Python reste exploitable pendant la transition. Les utilisateurs qui souhaitent reprendre un blind test utilisent son export JSON et rescannent leur bibliothèque dans Electron. Le détail des jalons et des décisions ouvertes figure dans la [roadmap](roadmap.md).
+Qualifier d’abord le prototype installé sur Ubuntu. Planifier la qualification Windows et macOS après la première livraison Linux. Vérifier ensuite les traitements audio sur ces mêmes paquets, puis reprendre les écrans et les services par parcours utilisateur. La version Python reste exploitable pendant la transition. Les utilisateurs qui souhaitent reprendre un blind test utilisent son export JSON et rescannent leur bibliothèque dans Electron. Le détail des jalons et des décisions ouvertes figure dans la [roadmap](roadmap.md).
