@@ -145,7 +145,7 @@ Content:
 * genre
 * cover
 
-Cover and background images are expected to be browser-loadable HTTP paths served by the application.
+The application supplies cover and background image references. Electron loads them through the [local media protocol](../architecture_overview.md#chargement-des-médias).
 
 Playback behavior depends on the round.
 

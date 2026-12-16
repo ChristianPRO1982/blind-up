@@ -46,7 +46,7 @@ The scan starts from this root folder and explores all subfolders recursively.
 
 In the UI, the path is displayed in the **Library scan panel** as a fixed local path.
 
-The scan always starts from that configured path.
+The scan always starts from that configured path. In Electron, the host selects it with the native folder dialog. The scan panel displays the selection.
 
 ---
 
@@ -58,7 +58,7 @@ Its layout is intentionally simple:
 
 ```text
 Library Scan Panel
- ├── Root path input
+ ├── Configured library folder
  ├── Start / Stop scan button
  └── Scan info panel
 ```
@@ -197,8 +197,8 @@ If the file contains an embedded cover image:
 
 * extract it
 * save it to an application-managed covers folder
-* expose it through a backend-served HTTP path
-* store that public path in `songs.cover_path`
+* store a reference that the application can resolve for display
+* expose the image through the local media protocol in Electron
 
 If no cover exists:
 
@@ -208,7 +208,7 @@ The scan must not modify the original audio file.
 
 Source metadata may still be modified later by the dedicated Audio Tag Editor panel.
 
-Example public cover path:
+Example cover reference exported by the Python version:
 
 ```text
 /media/covers/{file_hash}.jpg
@@ -366,6 +366,8 @@ Example:
 ---
 
 # API Expectations
+
+> The endpoints below describe the Python implementation. For Electron, use the [library IPC methods](../architecture_overview.md#contrats-ipc).
 
 The backend should expose a cancellable scan lifecycle for the Library scan panel.
 

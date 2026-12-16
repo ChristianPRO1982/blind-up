@@ -2,7 +2,7 @@
 
 ## Overview
 
-BlindUp is a **local web application** used to host music quiz sessions.
+BlindUp is a **local application** used to host music quiz sessions. The [Python version](architecture_python.md) runs in the browser. The [Electron target](architecture_overview.md) uses its own desktop window and runs offline. The public website provides information, tutorials and downloads.
 
 The game is based on a classic **blind test** but introduces additional rounds inspired by the board game **Time’s Up**.
 
@@ -327,8 +327,8 @@ The Library scan panel is opened from the Home panel.
 
 It allows the host to:
 
-* enter the library root path to scan
-* start a scan using that exact path
+* view the configured library folder and choose it through a native dialog in Electron
+* start a scan in that folder
 * stop the current scan
 * generate `song_list.tsv` at the root of the music library
 * read the result summary after the scan finishes

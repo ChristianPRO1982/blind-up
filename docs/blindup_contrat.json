@@ -205,7 +205,7 @@
     "notes": [
       "The contract is portable and must not depend on internal database ids.",
       "Song import into an existing blindtest may reuse only the blindtest.songs array and ignore global settings.",
-      "Image paths must remain browser-loadable HTTP or app-relative media paths."
+      "Image fields may contain historical HTTP URLs or application-relative paths. Electron resolves local references and uses a local fallback for remote or missing images."
     ]
   }
 }

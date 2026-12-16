@@ -1,6 +1,6 @@
 # BlindUp — Database Schema Specification
 
-This document defines the **SQLite database schema** used by the BlindUp application.
+This document describes the **Python version’s SQLite schema**. The executable schema and migrations live in [app/db.py](../../app/db.py). Electron starts with a new database and uses the [target storage design](../architecture_overview.md#stockage-et-échanges).
 
 The database stores:
 
@@ -42,6 +42,8 @@ CREATE TABLE songs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     file_hash TEXT UNIQUE NOT NULL,
     file_path TEXT NOT NULL,
+    file_size INTEGER,
+    file_mtime_ns INTEGER,
     duration_sec REAL,
 
     title TEXT,
@@ -110,7 +112,7 @@ CREATE TABLE blindtests (
 | ----------------------- | ------------------------- |
 | title                   | blindtest name            |
 | background_image        | backend-served image path |
-| game_mode               | blindtest or blindup      |
+| game_mode               | `blind_test` or `blindup` |
 | pre_play_delay_sec      | delay before `La la la...`       |
 | auto_enabled_default    | default auto mode         |
 | hints_enabled_default   | default hints visibility  |

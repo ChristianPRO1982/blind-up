@@ -1,4 +1,4 @@
-Prends connaissance du dépôt Blind Up. Lis d’abord `README.md`, `docs/README.md` et `docs/passation.md`, puis consulte les règles, l’architecture et les spécifications utiles dans `docs/`. Vérifie l’état actuel du code.
+Prends connaissance du dépôt Blind Up. Lis `README.md` et `docs/README.md`, puis consulte la roadmap et les spécifications utiles. Distingue la version Python actuelle de la cible Electron.
 
 Le jeu musical se joue exclusivement en local. Le site public (`website/`) sert uniquement de vitrine, de tutoriel et de zone de téléchargement.
 

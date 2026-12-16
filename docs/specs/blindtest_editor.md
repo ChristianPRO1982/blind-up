@@ -175,6 +175,8 @@ The goal is to surface broken blindtest entries as soon as the host opens the bl
 
 ### Suggested API
 
+> The HTTP operations below describe the Python implementation. Electron uses the [blindtest IPC methods](../architecture_overview.md#contrats-ipc).
+
 The backend may expose a lightweight validation endpoint for this purpose.
 
 Example:
@@ -215,7 +217,7 @@ Cover
 Custom hint
 ```
 
-Image-related fields must use backend-served URLs or app-relative HTTP paths.
+Use application-managed image references. Electron resolves these through the [local media protocol](../architecture_overview.md#chargement-des-médias). For references stored in legacy files, follow the [exchange specification](blindtest_json_exchange.md#3-blindtest-json-semantics).
 
 Rules:
 
@@ -467,5 +469,5 @@ Missing slot stays visible until manually repaired or removed
 
 ---
 
-[1]: https://wavesurfer.xyz/docs/?utm_source=chatgpt.com "API reference"
+[1]: https://wavesurfer.xyz/docs/ "API reference"
 [2]: https://wavesurfer.xyz/plugins/regions?utm_source=chatgpt.com "Regions plugin"

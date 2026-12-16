@@ -40,8 +40,14 @@ docker compose ps
 
 Traefik assure le HTTPS via `websecure` et `letsencrypt`, puis route les requêtes vers le port `8080` de Nginx sur le réseau `proxy`. Le conteneur ne nécessite aucun port publié sur l’hôte. Vérifie que l’accueil et `/tutoriels.html` répondent en HTTPS avant d’annoncer la mise en ligne.
 
-## Publier le paquet Linux
+## Téléchargement actuel et transition vers Electron
+
+Le déploiement effectif sur le VPS reste à confirmer. Le mécanisme ci-dessous concerne le paquet Python. Pour Electron, le site doit relier les installateurs qualifiés et leurs sommes de contrôle dans [GitHub Releases](ci_cd.md).
+
+### Publier le paquet Linux Python
 
 L’accueil affiche « Bientôt disponible » tant que le paquet est absent. Une fois le paquet autonome construit et testé, dépose-le dans `downloads/blind-up-linux-amd64.deb` avec des droits de lecture pour Nginx, par exemple `0644`. Place le fichier complet sous son nom final par renommage pour éviter un téléchargement partiel pendant un transfert.
 
 Le dossier est monté en lecture seule. La présence du fichier à ce nom active le lien à la requête suivante, sans reconstruire ni redémarrer le site. Vérifie le téléchargement en HTTPS en comparant la somme SHA-256 du fichier reçu à celle du paquet publié. Le paquet reste un livrable distinct de l’image publique.
+
+Avant de publier ce paquet, prévoir aussi la somme SHA-256, l’archive source FFmpeg et la mention de licence décrites dans le [guide du paquet Python](paquet-linux.md). La configuration Nginx actuelle autorise uniquement la route du `.deb`. Pour héberger ces deux fichiers à côté du paquet, ajouter leurs routes exactes sans activer l’index du répertoire.

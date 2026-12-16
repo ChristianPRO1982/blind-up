@@ -123,6 +123,8 @@ The Home panel is the previous screen for the editor in normal usage.
 
 # 7 Backend API
 
+> The routes below describe the Python version. Electron uses the [blindtest IPC methods](../architecture_overview.md#contrats-ipc).
+
 The backend must expose a way to list blindtests and a way to fetch one blindtest by identifier.
 
 Suggested endpoints:

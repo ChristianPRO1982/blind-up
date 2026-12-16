@@ -21,7 +21,7 @@ For MVP, tag editing support is required for:
 * MP3
 * FLAC
 
-Other supported library formats may be handled as long as the tag-writing backend supports them.
+The supported write formats are MP3 and FLAC. The library may scan and play other formats without enabling tag editing.
 
 ---
 
@@ -234,6 +234,8 @@ Those behaviors remain in the Blindtest Editor panel.
 ---
 
 # 7 Suggested API
+
+> The routes below describe the Python version. Electron uses the [library IPC methods](../architecture_overview.md#contrats-ipc).
 
 Suggested endpoints:
 

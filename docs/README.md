@@ -1,136 +1,29 @@
-# BlindUp — Documentation
+# Documentation de BLIND UP
 
-This directory contains the documentation for the **BlindUp** project.
+BLIND UP est un jeu musical local animé depuis un seul ordinateur. La version actuelle utilise Python, FastAPI et un navigateur. La cible utilise Electron et Node.js. Le site public présente le logiciel, héberge son tutoriel et donne accès aux téléchargements.
 
-BlindUp is a local web application used to run music quiz sessions based on a blind test format inspired by *Time’s Up*.
+## Préparer la refonte Electron
 
-The application allows a host to:
+| Document | Usage |
+| --- | --- |
+| [Roadmap](roadmap.md) | Reprendre le travail depuis le prochain jalon. |
+| [Audit de migration](migration_electron.md) | Comprendre l’existant et savoir quels composants reprendre. |
+| [Architecture cible](architecture_overview.md) | Répartir les responsabilités, définir les échanges et le stockage. |
+| [Choix techniques](technical_stack.md) | Évaluer SQLite, l’audio et Electron Forge. |
+| [Sécurité](security.md) | Encadrer la fenêtre, les échanges IPC, les accès locaux et les imports. |
+| [Packaging](packaging.md) et [CI/CD](ci_cd.md) | Construire, qualifier et publier les installateurs. |
+| [Stratégie de tests](testing_strategy.md) | Vérifier les parcours, les installateurs et la parité visuelle. |
 
-* scan a local music library
-* edit source audio tags from the library
-* create blind tests from the library
-* configure `La la la...` segments for each song
-* run the game in either **Blind Test mode** or **BlindUp mode**
+## Références fonctionnelles
 
-BlindUp is designed as a **single-host local tool**.
-There are no players connected to the application.
+- [Spécification produit](product_spec.md), [règles du jeu](gameplay_rules.md) et [charte graphique](specs/charte.md).
+- [Accueil](specs/home_panel.md), [scan](specs/library_scan.md) et [éditeur de tags](specs/audio_tag_editor.md).
+- [Éditeur de blind tests](specs/blindtest_editor.md), [extraits et formes d’onde](specs/song_waveform_editor.md) et [lecteur](specs/blindtest_player.md).
+- [Échanges JSON et TSV](specs/blindtest_json_exchange.md) et [contrat JSON v1](blindup_contrat.json).
 
----
+Les passages de ces spécifications qui nomment des routes FastAPI ou des détails de persistance décrivent l’implémentation actuelle. La cible fait référence à ces documents pour le comportement du produit.
 
-# Documentation Structure
+## Version Python et site public
 
-This directory is split into two parts:
-
-```
-docs/
-├── README.md
-├── deploiement-site.md
-├── paquet-linux.md
-├── passation.md
-├── product_spec.md
-├── gameplay_rules.md
-├── architecture_overview.md
-└── specs/
-```
-
----
-
-# General Documentation
-
-These documents describe the **global behavior of the application**.
-
-### `deploiement-site.md`
-
-Guide de construction de l’image du site public, d’intégration Traefik et de publication du paquet Linux. Le Docker local du logiciel est documenté dans le [README du projet](../README.md#développer-et-lancer-le-logiciel-en-local).
-
-### `paquet-linux.md`
-
-Construction du `.deb`, premier lancement, stockage local et vérifications hors ligne.
-
-### `passation.md`
-
-État du projet, reprise sur un nouveau PC et étapes restantes avant publication.
-
-### `product_spec.md`
-
-High-level description of the application:
-
-* goals
-* main features
-* user workflow
-* UI panels
-
----
-
-### `gameplay_rules.md`
-
-Detailed explanation of the **BlindUp game rules**:
-
-* the three rounds
-* `La la la...` behaviour
-* hints
-* timers
-* keyboard shortcuts
-
----
-
-### `architecture_overview.md`
-
-Overview of the technical architecture:
-
-* FastAPI backend
-* SQLite database
-* frontend structure
-* audio handling
-* main services
-
----
-
-# Implementation Specifications
-
-```
-docs/specs/
-```
-
-This folder contains **technical specifications for individual components**.
-
-Each file describes **one isolated feature** that can be implemented independently.
-
-Example files:
-
-* `audio_tag_editor.md`
-* `blindtest_editor.md`
-* `blindtest_json_exchange.md`
-* `blindtest_player.md`
-* `home_panel.md`
-* `library_scan.md`
-* `song_waveform_editor.md`
-* `db_schema.md`
-
-The goal is that a developer (or Codex) can implement a feature by reading **only one spec file**.
-
----
-
-# Development Philosophy
-
-BlindUp follows a few simple principles:
-
-* local-first application
-* minimal dependencies
-* simple UI
-* deterministic game behaviour
-* host-oriented controls
-
-The project prioritizes **clarity and reliability** over complexity.
-
----
-
-# How to Use These Docs
-
-When implementing a feature:
-
-1. Read the relevant file in `docs/specs/`
-2. Follow the behavior described in that spec
-3. Do not introduce additional behaviors unless documented
-
-This helps keep the application consistent and predictable.
+- [Architecture Python](architecture_python.md), [schéma SQLite Python](specs/db_schema.md) et [paquet Linux historique](paquet-linux.md).
+- [Guide de déploiement du site](deploiement-site.md) et [démarrage du dépôt](../README.md#développer-et-lancer-le-logiciel-en-local).

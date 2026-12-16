@@ -84,7 +84,7 @@ The contract must be stable enough to be used:
 
 ## 2.3 Song List TSV
 
-A flat export of the songs currently available in memory in the application.
+A flat export of the local song catalog.
 
 Required filename:
 
@@ -95,7 +95,7 @@ song_list.tsv
 Required columns, in order:
 
 ```text
-title	artist	album	year	genre
+file_path	title	artist	album	year	genre
 ```
 
 Rules:
@@ -168,7 +168,8 @@ Notes:
 * exported JSON must not depend on internal database IDs to remain portable
 * `song_id` is optional in exported JSON and should not be required for import
 * `source_*` fields act as a portable metadata snapshot
-* image fields must remain browser-loadable HTTP paths or app-relative media paths
+* Python files can contain HTTP URLs and application-relative image paths. Electron resolves known local references through its media protocol. For missing or remote images, show a local fallback and let the host choose a replacement.
+* A legacy `song_id` is local to the exporting database. When the receiving catalog cannot verify a match, preserve the slot as missing with its metadata and let the host relink it.
 
 ---
 
@@ -252,9 +253,7 @@ Imported songs should preserve:
 
 # 7 Song List TSV Export
 
-The application must expose an export of the songs currently loaded in memory as `song_list.tsv`.
-
-The in-memory source may be the current library payload already loaded by the frontend.
+The application writes `song_list.tsv` at the root of the configured music library using the local catalog.
 
 Required columns:
 
@@ -295,36 +294,11 @@ The application should refuse import if the file is structurally invalid.
 
 ---
 
-# 9 API / Frontend Responsibilities
+# 9 Implementation and Responsibilities
 
-Suggested responsibilities:
+The Python renderer parses and exports JSON, then uses the normal save operation to persist a new blindtest. The Python service writes the TSV from SQLite.
 
-## Backend
-
-* provide the canonical JSON export payload
-* provide the canonical contract payload
-* validate imported JSON
-* create a blindtest from imported JSON
-
-## Frontend
-
-* trigger file selection
-* upload/import the selected JSON
-* download exported JSON
-* download `song_list.tsv`
-* expose the import entry points in Home and Editor
-
-Suggested endpoints:
-
-```text
-GET  /api/blindtest/{id}/export-json
-GET  /api/blindtest-contract
-POST /api/blindtests/import-json
-POST /api/blindtest/{id}/import-songs-json
-GET  /api/songs/export-tsv
-```
-
-Endpoint names may differ, but the separation of concerns should remain clear.
+In Electron, the main process owns the native dialogs, file I/O and validation. The editor receives validated data and handles the preview or insertion of slots. Use the [blindtest and library IPC methods](../architecture_overview.md#contrats-ipc). Validate exported files against the strict v1 schema. Recognize historical import forms before normalizing and validating their content.
 
 ---
 

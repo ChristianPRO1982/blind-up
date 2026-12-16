@@ -1,372 +1,43 @@
-# BlindUp — Architecture Overview
+# Architecture cible de BLIND UP
 
-This document describes the **technical architecture** of the BlindUp application.
+**État** — Cette cible est documentée pour validation. Le code sur `dev` correspond à la [version Python](architecture_python.md).
 
-BlindUp is designed as a **local-first web application** optimized for reliability and simplicity.
+## Application de bureau
 
-The application is composed of:
+BLIND UP fonctionne sur l’ordinateur de l’animateur, avec Chromium et Node.js embarqués dans Electron. Toutes les fonctions sont utilisables hors ligne dès l’installation. L’exécution ne dépend d’aucun serveur HTTP, port d’écoute, navigateur externe ou composant PWA. La musique, la base, les pochettes et les profils restent sur la machine. Le [site public](deploiement-site.md) présente BLIND UP, héberge le tutoriel et donne accès aux installateurs.
 
-* a **Python FastAPI backend**
-* a **SQLite database**
-* a **vanilla JavaScript frontend**
-* local audio file processing
+| Couche | Responsabilités |
+| --- | --- |
+| Main | Cycle de vie et fenêtre Electron, dialogues natifs, contrôle des accès locaux, réglages, services et repositories. Un worker possède la connexion SQLite et sérialise les écritures. Les opérations longues de scan et de tags sont déléguées hors du thread qui pilote l’interface. |
+| Preload | Façade `window.blindUp` exposée via `contextBridge`. Une méthode par opération et des abonnements limités aux événements documentés. |
+| Renderer | Écrans HTML/CSS/JavaScript, navigation interne, brouillon d’édition, transitions du jeu, WaveSurfer et Web Audio. Les règles de jeu et l’état de la partie en cours restent côté renderer. |
 
----
+Les pages statiques reprennent le HTML rendu par les templates Jinja2 et la feuille de style actuelle. Les paramètres de navigation tels que l’identifiant du blind test et le mode de l’éditeur sont lus à l’ouverture d’un écran. Les données de l’écran sont chargées via IPC. Conserver les classes CSS, les ressources et les raccourcis en reprenant chaque écran. La [procédure de comparaison visuelle](testing_strategy.md#référence-visuelle) s’applique aux adaptations.
 
-# High Level Architecture
+## Contrats IPC
 
-```text
-Browser (Frontend)
-        │
-        │ HTTP / JSON
-        ▼
-FastAPI Backend
-        │
-        │ SQL
-        ▼
-SQLite Database
-        │
-        │ filesystem access
-        ▼
-Local Music Library
-```
+Les méthodes ci-dessous décrivent les opérations exposées. Les arguments sont des objets simples validés dans le main. Les identifiants sont vérifiés dans le catalogue actif. Une réponse contient `{ ok: true, value }` ou `{ ok: false, error: { code, message } }`. Les annulations des dialogues retournent un résultat explicite `{ canceled: true }`. Les messages d’erreur métier couvrent au minimum la requête invalide, le fichier absent, l’accès refusé, le format non pris en charge, le scan déjà actif et l’échec d’écriture.
 
-The browser interacts only with the FastAPI server.
+| Méthodes | Entrée et résultat |
+| --- | --- |
+| `library.selectFolder()`, `library.listFolders()`, `library.listSongs({ folderId? })` | Dialogue pour définir la bibliothèque. Retour des dossiers identifiés dans cette racine et des titres avec métadonnées et identifiants de médias. |
+| `library.startScan({ mode })`, `library.stopScan({ scanId })`, `library.scanStatus({ scanId })`, `library.onScanProgress(callback)` | Modes `light` et `update`. Un scan actif à la fois. Le statut donne l’état, les compteurs et les blind tests affectés. L’abonnement retourne une fonction de désinscription. Un scan annulé ne poursuit pas la suppression des entrées au-delà de son dernier lot confirmé. |
+| `library.updateTags({ edits })`, `library.exportTsv()` | Édition par identifiant de morceau et résultat par fichier. Le TSV reprend le contrat existant dans la bibliothèque sélectionnée. |
+| `blindtests.list()`, `blindtests.get({ id })`, `blindtests.save({ draft })`, `blindtests.remove({ id })` | Lire, créer, modifier et supprimer. Le retour de sauvegarde fournit le blind test et ses entrées ordonnées. Les entrées indisponibles gardent leurs métadonnées. |
+| `blindtests.openImport({ mode })`, `blindtests.exportJson({ draft })` | Fichiers sélectionnés dans des dialogues natifs. Depuis l’accueil, le renderer sauvegarde le brouillon importé comme nouveau blind test. Depuis l’éditeur, il ajoute les morceaux au brouillon courant. L’export accepte un brouillon avant sa sauvegarde SQLite. |
+| `media.pickBackground()`, `media.listBackgrounds()` | Import local autorisé par le dialogue et accès à la galerie embarquée. Retour de références de médias, avec un nom d’affichage. |
 
-The backend manages:
+Les dialogues et les contrôles du système de fichiers sont décrits dans [la politique de sécurité](security.md). Les noms et les types détaillés des données métier reprennent les [spécifications par écran](README.md#références-fonctionnelles) et sont à figer au moment du portage de chaque service. [IPC Electron](https://www.electronjs.org/docs/latest/tutorial/ipc) · [Isolation des contextes](https://www.electronjs.org/docs/latest/tutorial/context-isolation)
 
-* music library scanning
-* blindtest persistence
-* gameplay configuration
-* audio file access
-* audio tag updates
+## Chargement des médias
 
----
+Enregistrer le schéma interne `app://blindup` avant la disponibilité d’Electron et installer son gestionnaire sur la session de la fenêtre. Servir uniquement les ressources embarquées et les médias autorisés, avec des routes telles que `/audio/<songId>` et `/media/<mediaId>`. Le main résout le chemin, vérifie sa racine et produit une réponse locale avec le bon type MIME et une taille connue. Un audio accessible prend en charge les requêtes complètes et les plages d’octets. Répondre avec une plage partielle valide pour la lecture et le déplacement temporel, et signaler les plages hors limites. Les fichiers manquants retournent une erreur affichable dans le lecteur.
 
-# Backend
+L’élément audio consomme ce flux pour la lecture normale. WaveSurfer et Web Audio chargent ce même média lorsque l’analyse de la forme d’onde ou le décodage de l’extrait inversé le demandent. La mémoire et le temps de préparation des longs titres font partie des essais. [Protocoles Electron](https://www.electronjs.org/docs/latest/api/protocol)
 
-The backend uses **FastAPI**.
+## Stockage et échanges
 
-Responsibilities:
-
-* REST API
-* database access
-* music library scanning
-* metadata extraction
-* metadata writing
-* audio file serving
-
-The backend does **not** process audio transformations such as reverse playback.
-
-Audio transformations are handled in the frontend.
-
----
-
-# Frontend
-
-The frontend is a **single page application** built with:
-
-* HTML
-* CSS
-* Vanilla JavaScript
-
-There is **no framework** such as React or Vue.
-
-The frontend handles:
-
-* game rendering
-* user interactions
-* waveform editing
-* audio playback
-* game state transitions
-
----
-
-# Audio Handling
-
-Audio files remain in the **user music folder**.
-
-Example:
-
-```text
-/users/moi/music/
-```
-
-The application never moves these files.
-
-The application may update metadata tags in place when the host uses the dedicated Audio Tag Editor panel.
-
-The backend reads metadata, may write updated tags on explicit user action, and stores the current tag snapshot in the database.
-
-The frontend loads audio files directly through the backend.
-
-Example:
-
-```text
-/api/audio/{song_id}
-```
-
----
-
-# Image Handling
-
-The browser must load images only through **HTTP URLs served by the backend**.
-
-This applies to:
-
-* extracted song covers
-* blindtest background images
-* metadata override covers used in gameplay
-
-The frontend must **not** use raw local filesystem paths as image sources.
-
-Instead, the backend exposes public local routes.
-
-Examples:
-
-```text
-/media/covers/{file_hash}.jpg
-/media/backgrounds/{filename}
-```
-
-The database may store these public app-relative paths, but never paths that are only meaningful on the host filesystem.
-
----
-
-# Waveform Editing
-
-Waveform rendering and `La la la...` editing are handled using:
-
-* **WaveSurfer.js v7**
-* **Regions plugin**
-
-WaveSurfer provides:
-
-* waveform visualization
-* playback controls
-* region editing
-
-Regions represent the `La la la...` segment.
-
-Example:
-
-```text
-start_sec
-duration_sec
-```
-
----
-
-# Reverse Playback
-
-Reverse playback used in **Round 2** is performed in the frontend.
-
-Steps:
-
-1. Load the audio buffer
-2. Extract the `La la la...` segment
-3. Reverse the audio buffer
-4. Play the reversed segment
-
-This avoids creating additional files on disk.
-
----
-
-# Database
-
-The application uses **SQLite**.
-
-SQLite is chosen because:
-
-* the application is local
-* concurrency requirements are minimal
-* it simplifies deployment
-
-The database stores:
-
-* songs
-* blindtests
-* blindtest songs
-* gameplay settings
-
----
-
-# File Hash Identification
-
-Songs are identified using a **file hash**.
-
-The hash allows the application to:
-
-* detect renamed files
-* avoid duplicates
-* maintain stable references
-
-Hashes are calculated during library scanning.
-
----
-
-# Library Scanning
-
-The backend scans the configured music folder.
-
-The scan process:
-
-1. recursively explore the directory
-2. detect supported audio files
-3. extract metadata tags
-4. compute file hash
-5. update the database
-
-The scan can:
-
-* add new songs
-* remove missing songs
-
-It does **not modify existing metadata automatically**.
-
-Manual metadata editing is handled by the dedicated Audio Tag Editor panel rather than by the scan process.
-
----
-
-# Application Panels
-
-The frontend is composed of several panels:
-
-* Home panel
-* Library scan panel
-* Audio Tag Editor panel
-* Blindtest editor panel
-* Game player panel
-
-Panels are displayed dynamically in the SPA.
-
-The default startup panel is the **Home panel**.
-
-The Home panel is responsible for:
-
-* listing all blindtests stored locally
-* sorting them by `blindtests.updated_at` descending
-* opening a specific blindtest in the editor
-* starting the creation of a new blindtest
-* opening the Library scan panel
-* opening the Audio Tag Editor panel
-
-The backend therefore exposes:
-
-* a list endpoint for blindtest summaries
-* a read endpoint for a specific blindtest
-* scan control endpoints for the Library scan panel
-* folder and tag update endpoints for the Audio Tag Editor panel
-
-The application should not rely on automatically loading the first blindtest in storage as the primary navigation flow.
-
-The Library scan panel is responsible for:
-
-* showing the configured library root path
-* starting a scan for that path
-* stopping a running scan
-* displaying the latest scan summary without leaving the panel
-
-The Audio Tag Editor panel is responsible for:
-
-* browsing folders inside the configured music library
-* listing songs located directly in the selected folder
-* editing source file tags
-* saving those tag changes back to audio files and to the database
-
-Because the scan can be stopped by the host, the backend should expose a cancellable scan lifecycle rather than relying only on a fire-and-forget synchronous HTTP call.
-
----
-
-# Game Engine
-
-The game engine runs entirely in the **frontend**.
-
-Responsibilities:
-
-* panel transitions
-* timers
-* `La la la...` playback
-* hint timing
-* keyboard shortcuts
-
-The backend does not manage gameplay state.
-
----
-
-# Static Assets
-
-Static assets include:
-
-* CSS styles
-* frontend JavaScript
-* background images
-* icons
-
-These assets are served by the backend.
-
-Application-managed media such as extracted covers must also be served by the backend through dedicated HTTP routes.
-
----
-
-# Error Handling
-
-If an audio file cannot be played:
-
-* the player panel displays:
-
-```text
-Schrouunntch
-```
-
-The host can manually skip the song.
-
----
-
-# Design Principles
-
-BlindUp follows a few core principles:
-
-### Local First
-
-The software reads the music library and stores its SQLite data on the host's computer. The waveform editor serves its copy of WaveSurfer and the Regions plugin from the local application.
-
----
-
-### Minimal Dependencies
-
-The stack intentionally avoids heavy frameworks.
-
-This simplifies maintenance and improves reliability.
-
----
-
-### Host Control
-
-The host must always be able to:
-
-* skip a panel
-* override automatic behavior
-* recover from errors quickly
-
----
-
-# Deployment Model
-
-The [public website](deploiement-site.md) serves static pages and the downloadable package through Nginx behind Traefik. Its image contains the website and brand assets. The host's music, covers and SQLite database belong to the separate local software.
-
-The software's development container publishes its port on `127.0.0.1`. The browser UI starts only on loopback hostnames.
-
-The [Linux package](paquet-linux.md) includes the Python runtime and the audio tools. Its desktop launcher selects the music folder, starts FastAPI on `127.0.0.1:8501` and opens the default browser. It saves the selected folder and the application data in the user's XDG directories.
-
-Typical usage:
-
-```text
-FastAPI server running on localhost
-Browser opened in full screen
-Computer connected to a projector
-```
-
-The host controls the game from the same device.
-
----
+- Créer une base neuve et un dossier de données propres à Electron avec un nom d’application stable. Utiliser `app.getPath('userData')` et un sous-dossier dédié pour la base, les réglages, les pochettes, les arrière-plans et les journaux locaux. Le chemin dérive d’AppData sous Windows, d’Application Support sous macOS et de la configuration XDG sous Linux. Les fichiers musicaux restent dans la bibliothèque choisie. [Chemins Electron](https://www.electronjs.org/docs/latest/api/app#appgetpathname)
+- Reprendre les relations utiles du [schéma historique](specs/db_schema.md), notamment les morceaux, les blind tests, les entrées ordonnées, leur état et les instantanés de métadonnées. Conserver une version de schéma, créer la base au premier lancement et appliquer les migrations Electron sur une transaction, clés étrangères activées. Sauvegarder la base via l’API de sauvegarde SQLite avant une migration et inclure les médias et réglages nécessaires à la restauration. En cas d’échec, conserver la sauvegarde, annuler la migration et indiquer comment réessayer ou restaurer. La reprise des bases Python est hors périmètre.
+- Le [JSON v1](blindup_contrat.json) reste le format d’échange. Conserver réglages, ordre, extraits, surcharges et instantanés. Réutiliser un SHA-256 connu pour retrouver un fichier déplacé quand le contexte fournit ce hash. Le contrat v1 ne contient pas de hash. Un chemin historique peut servir d’indice dans la bibliothèque autorisée si la correspondance est vérifiable. En cas de doute, garder l’entrée manquante et proposer de la réassocier dans l’éditeur. Un identifiant SQLite importé ne suffit jamais à établir une correspondance. Les chemins et identifiants internes restent facultatifs à l’export.
+- Remapper les références historiques `/static/` et `/media/` vers les ressources embarquées connues ou les médias locaux disponibles. Pour une image absente ou distante, utiliser le fond de secours et permettre une sélection manuelle. L’original du JSON reste intact.
